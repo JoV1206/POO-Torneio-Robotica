@@ -152,7 +152,9 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
 
     expect(salvar).not.toHaveBeenCalled();
     expect(enviar).not.toHaveBeenCalled();
+    });
   });
+
 
   // 2° modificação: R01 - T01
   describe('R01 — Participante com identificação obrigatória e imutável (T01)', () => {
@@ -180,6 +182,4 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
     expect(ana.matricula).toBe('MAT-01');
     expect(ana.nome).toBe('Ana');
   });
-});
-
 });

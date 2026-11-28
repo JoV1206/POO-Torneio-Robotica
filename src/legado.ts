@@ -14,11 +14,23 @@ export type PlacarPublicado = {
   pontos: number;
 };
 
+// R01: Lança RangeError e devolve o valor normalizado.
+export function exigirTexto(valor: string, campo: string): string {
+  if (typeof valor !== 'string' || valor.trim().length === 0) {
+    throw new RangeError(`${campo} é obrigatório e não pode ser vazio`);
+  }
+  return valor.trim();
+}
+
 export class Participante {
-  constructor(
-    public readonly matricula: string,
-    public nome: string,
-  ) {}
+  readonly matricula: string;
+  readonly nome: string;
+
+  constructor(matricula: string, nome: string) {
+    this.matricula = exigirTexto(matricula, 'Matrícula');
+    this.nome = exigirTexto(nome, 'Nome do participante');
+    Object.freeze(this);
+  }
 }
 
 export class Equipe {
