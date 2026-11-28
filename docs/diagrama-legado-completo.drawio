@@ -1,0 +1,454 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" agent="ChatGPT audit" version="24.7.17" type="device">
+  <diagram id="legado-torneio-v15" name="Diagrama único — Sistema legado UML 2.5.1">
+    <mxGraphModel dx="1800" dy="1150" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2770" pageHeight="1960" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="banner" value="" style="rounded=0;fillColor=#1D314B;strokeColor=#1D314B;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="2770" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="title" value="SISTEMA LEGADO  /  DIAGRAMA DE CLASSES UML 2.5.1" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=31;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="54" y="17" width="2350" height="49" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Torneio de Robótica  •  estrutura fiel ao código TypeScript inicial" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=19;fontColor=#D5E2EF;" vertex="1" parent="1">
+          <mxGeometry x="54" y="61" width="2330" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-participante" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="175" width="475" height="161" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-participante-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-participante">
+          <mxGeometry x="0" y="0" width="475" height="161" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-participante-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-participante">
+          <mxGeometry x="0" y="0" width="475" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-participante-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-participante">
+          <mxGeometry x="0" y="116" width="475" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-participante-name" value="Participante" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-participante">
+          <mxGeometry x="0" y="3" width="475" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-participante-attrs" value="+matricula: string {readOnly}&#10;+nome: string" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-participante">
+          <mxGeometry x="9" y="45" width="457" height="71" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-participante-ops" value="+Participante(matricula: string, nome: string)" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-participante">
+          <mxGeometry x="9" y="118" width="457" height="41" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-equipe" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="675" y="160" width="615" height="251" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-equipe-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-equipe">
+          <mxGeometry x="0" y="0" width="615" height="251" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-equipe-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-equipe">
+          <mxGeometry x="0" y="0" width="615" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-equipe-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-equipe">
+          <mxGeometry x="0" y="116" width="615" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-equipe-name" value="Equipe" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-equipe">
+          <mxGeometry x="0" y="3" width="615" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-equipe-attrs" value="+codigo: string {readOnly}&#10;+nome: string" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-equipe">
+          <mxGeometry x="9" y="45" width="597" height="71" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-equipe-ops" value="+Equipe(codigo: string, nome: string)&#10;+adicionar(participante: Participante): void&#10;+contem(matricula: string): boolean&#10;+retirar(matricula: string): Participante" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-equipe">
+          <mxGeometry x="9" y="118" width="597" height="131" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-arbitro" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="175" width="460" height="161" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-arbitro-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-arbitro">
+          <mxGeometry x="0" y="0" width="460" height="161" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-arbitro-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-arbitro">
+          <mxGeometry x="0" y="0" width="460" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-arbitro-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-arbitro">
+          <mxGeometry x="0" y="116" width="460" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-arbitro-name" value="Arbitro" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-arbitro">
+          <mxGeometry x="0" y="3" width="460" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-arbitro-attrs" value="+codigo: string {readOnly}&#10;+nome: string" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-arbitro">
+          <mxGeometry x="9" y="45" width="442" height="71" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-arbitro-ops" value="+Arbitro(codigo: string, nome: string)" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-arbitro">
+          <mxGeometry x="9" y="118" width="442" height="41" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-rodada" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="2180" y="165" width="550" height="221" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-rodada-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-rodada">
+          <mxGeometry x="0" y="0" width="550" height="221" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-rodada-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-rodada">
+          <mxGeometry x="0" y="0" width="550" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-rodada-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-rodada">
+          <mxGeometry x="0" y="146" width="550" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-rodada-name" value="Rodada" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-rodada">
+          <mxGeometry x="0" y="3" width="550" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-rodada-attrs" value="+numero: number&#10;+acertos: number&#10;+faltas: number" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-rodada">
+          <mxGeometry x="9" y="45" width="532" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-rodada-ops" value="+Rodada(numero: number, acertos: number,&#10;   faltas: number)" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-rodada">
+          <mxGeometry x="9" y="148" width="532" height="71" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-central" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="685" width="865" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-central-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-central">
+          <mxGeometry x="0" y="0" width="865" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-central-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-central">
+          <mxGeometry x="0" y="0" width="865" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-central-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-central">
+          <mxGeometry x="0" y="78" width="865" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-central-name" value="CentralTorneio" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-central">
+          <mxGeometry x="0" y="3" width="865" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-central-attrs" value="" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-central">
+          <mxGeometry x="9" y="45" width="847" height="33" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-central-ops" value="+transferirIntegrante(origem: Equipe, destino: Equipe, matricula: string): void&#10;+calcularPontos(disputa: Disputa): number&#10;+publicarPlacar(disputa: Disputa): Promise&lt;PlacarPublicado&gt;" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-central">
+          <mxGeometry x="9" y="80" width="847" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-disputa" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="600" width="840" height="341" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-disputa-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-disputa">
+          <mxGeometry x="0" y="0" width="840" height="341" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-disputa-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-disputa">
+          <mxGeometry x="0" y="0" width="840" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-disputa-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-disputa">
+          <mxGeometry x="0" y="146" width="840" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-disputa-name" value="Disputa" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-disputa">
+          <mxGeometry x="0" y="3" width="840" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-disputa-attrs" value="+id: string {readOnly}&#10;+modalidade: Modalidade {readOnly}&#10;+estado: EstadoDisputa = AGENDADA" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-disputa">
+          <mxGeometry x="9" y="45" width="822" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-disputa-ops" value="+Disputa(id: string, equipe: Equipe, arbitro: Arbitro,&#10;   modalidade: Modalidade)&#10;+iniciar(): void&#10;+registrarRodada(acertos: number, faltas: number): Rodada&#10;+listarRodadas(): Array&lt;Rodada&gt;&#10;+encerrar(): void" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-disputa">
+          <mxGeometry x="9" y="148" width="822" height="191" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-labirinto" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="2010" y="710" width="730" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-labirinto-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-labirinto">
+          <mxGeometry x="0" y="0" width="730" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-labirinto-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-labirinto">
+          <mxGeometry x="0" y="0" width="730" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-labirinto-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-labirinto">
+          <mxGeometry x="0" y="78" width="730" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-labirinto-name" value="DisputaLabirinto" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-labirinto">
+          <mxGeometry x="0" y="3" width="730" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-labirinto-attrs" value="" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-labirinto">
+          <mxGeometry x="9" y="45" width="712" height="33" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-labirinto-ops" value="+DisputaLabirinto(id: string, equipe: Equipe,&#10;   arbitro: Arbitro)&#10;+encerrar(): void {redefines}" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-labirinto">
+          <mxGeometry x="9" y="80" width="712" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-elegibilidade" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="1190" width="845" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-elegibilidade-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-elegibilidade">
+          <mxGeometry x="0" y="0" width="845" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-elegibilidade-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-elegibilidade">
+          <mxGeometry x="0" y="0" width="845" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-elegibilidade-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-elegibilidade">
+          <mxGeometry x="0" y="78" width="845" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-elegibilidade-name" value="ServicoElegibilidade" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-elegibilidade">
+          <mxGeometry x="0" y="3" width="845" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-elegibilidade-attrs" value="" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-elegibilidade">
+          <mxGeometry x="9" y="45" width="827" height="33" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-elegibilidade-ops" value="+verificar(equipeCodigo: string): boolean&#10;+salvar(placar: PlacarPublicado): Promise&lt;void&gt;&#10;+enviar(arbitroCodigo: string, texto: string): Promise&lt;void&gt;" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-elegibilidade">
+          <mxGeometry x="9" y="80" width="827" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-repositorio" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="970" y="1190" width="845" height="191" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-repositorio-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-repositorio">
+          <mxGeometry x="0" y="0" width="845" height="191" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-repositorio-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-repositorio">
+          <mxGeometry x="0" y="0" width="845" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-repositorio-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-repositorio">
+          <mxGeometry x="0" y="86" width="845" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-repositorio-name" value="RepositorioPlacares" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-repositorio">
+          <mxGeometry x="0" y="3" width="845" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-repositorio-attrs" value="+placares: Array&lt;PlacarPublicado&gt;" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-repositorio">
+          <mxGeometry x="9" y="45" width="827" height="41" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-repositorio-ops" value="+verificar(equipeCodigo: string): boolean&#10;+salvar(placar: PlacarPublicado): Promise&lt;void&gt;&#10;+enviar(arbitroCodigo: string, texto: string): Promise&lt;void&gt;" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-repositorio">
+          <mxGeometry x="9" y="88" width="827" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-notificador" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="1890" y="1190" width="835" height="191" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-notificador-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-notificador">
+          <mxGeometry x="0" y="0" width="835" height="191" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-notificador-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-notificador">
+          <mxGeometry x="0" y="0" width="835" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-notificador-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-notificador">
+          <mxGeometry x="0" y="86" width="835" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-notificador-name" value="NotificadorArbitros" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-notificador">
+          <mxGeometry x="0" y="3" width="835" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-notificador-attrs" value="+mensagens: Array&lt;{ arbitroCodigo: string; texto: string }&gt;" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-notificador">
+          <mxGeometry x="9" y="45" width="817" height="41" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-notificador-ops" value="+verificar(equipeCodigo: string): boolean&#10;+salvar(placar: PlacarPublicado): Promise&lt;void&gt;&#10;+enviar(arbitroCodigo: string, texto: string): Promise&lt;void&gt;" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-notificador">
+          <mxGeometry x="9" y="88" width="817" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao" value="" style="group;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="900" y="1650" width="1015" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao-outline" value="" style="rounded=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#223954;strokeWidth=2;" vertex="1" parent="class-integracao">
+          <mxGeometry x="0" y="0" width="1015" height="183" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao-head" value="" style="rounded=0;whiteSpace=wrap;fillColor=#E7EDF5;strokeColor=#223954;strokeWidth=1.5;" vertex="1" parent="class-integracao">
+          <mxGeometry x="0" y="0" width="1015" height="43" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao-sep" value="" style="rounded=0;fillColor=#223954;strokeColor=#223954;" vertex="1" parent="class-integracao">
+          <mxGeometry x="0" y="78" width="1015" height="2" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao-name" value="OperacoesIntegracao" style="text;html=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#14253B;" vertex="1" parent="class-integracao">
+          <mxGeometry x="0" y="3" width="1015" height="37" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao-kind" value="«interface»" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=16;fontStyle=2;fontColor=#526477;" vertex="1" parent="class-integracao">
+          <mxGeometry x="8" y="8" width="185" height="25" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao-attrs" value="" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-integracao">
+          <mxGeometry x="9" y="45" width="997" height="33" as="geometry"/>
+        </mxCell>
+        <mxCell id="class-integracao-ops" value="+verificar(equipeCodigo: string): boolean&#10;+salvar(placar: PlacarPublicado): Promise&lt;void&gt;&#10;+enviar(arbitroCodigo: string, texto: string): Promise&lt;void&gt;" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=DejaVu Sans;fontSize=17.5;fontColor=#14253B;spacingTop=2;spacingLeft=3;" vertex="1" parent="class-integracao">
+          <mxGeometry x="9" y="80" width="997" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-integrantes" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-equipe" target="class-participante" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="675" y="270" as="sourcePoint"/>
+            <mxPoint x="535" y="270" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-integrantes-role" value="+integrantes" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="542" y="279" width="156" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-integrantes-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="615" y="223" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-integrantes-m_dst" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="544" y="223" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-equipe" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-disputa" target="class-equipe" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1205" y="490"/>
+              <mxPoint x="1115" y="490"/>
+            </Array>
+            <mxPoint x="1205" y="600" as="sourcePoint"/>
+            <mxPoint x="1115" y="411" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-equipe-role" value="+equipe" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1124" y="438" width="91" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-equipe-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1135" y="550" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-equipe-m_dst" value="1" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="396" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-arbitro" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-disputa" target="class-arbitro" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1575" y="505"/>
+              <mxPoint x="1765" y="505"/>
+            </Array>
+            <mxPoint x="1575" y="600" as="sourcePoint"/>
+            <mxPoint x="1765" y="336" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-arbitro-role" value="+arbitro" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1775" y="446" width="104" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-arbitro-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1585" y="547" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-arbitro-m_dst" value="1" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1771" y="306" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-rodadas" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-disputa" target="class-rodada" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1985" y="748"/>
+              <mxPoint x="1985" y="458"/>
+              <mxPoint x="2455" y="458"/>
+            </Array>
+            <mxPoint x="1880" y="748" as="sourcePoint"/>
+            <mxPoint x="2455" y="386" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-rodadas-role" value="+rodadas" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="2468" y="424" width="104" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-rodadas-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1895" y="702" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-rodadas-m_dst" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="2465" y="385" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-disputas" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-central" target="class-disputa" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="910" y="795" as="sourcePoint"/>
+            <mxPoint x="1040" y="795" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-disputas-role" value="+disputas" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="942" y="803" width="117" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-disputas-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="911" y="744" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-disputas-m_dst" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="985" y="745" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-use-equipe" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;dashed=1;dashPattern=11 8;" edge="1" source="class-central" target="class-equipe" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="490"/>
+              <mxPoint x="854" y="490"/>
+            </Array>
+            <mxPoint x="390" y="685" as="sourcePoint"/>
+            <mxPoint x="854" y="411" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-use-equipe-stereotype" value="«use»" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="618" y="457" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-elegibilidade" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-central" target="class-elegibilidade" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="245" y="1110"/>
+              <mxPoint x="420" y="1110"/>
+            </Array>
+            <mxPoint x="245" y="868" as="sourcePoint"/>
+            <mxPoint x="420" y="1190" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-elegibilidade-role" value="+elegibilidade" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="426" y="1141" width="182" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-elegibilidade-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="258" y="1012" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-elegibilidade-m_dst" value="1" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="430" y="1114" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-repositorio" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-central" target="class-repositorio" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="465" y="1082"/>
+              <mxPoint x="1380" y="1082"/>
+            </Array>
+            <mxPoint x="465" y="868" as="sourcePoint"/>
+            <mxPoint x="1380" y="1190" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-repositorio-role" value="+repositorio" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="1141" width="156" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-repositorio-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="482" y="1012" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-repositorio-m_dst" value="1" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1391" y="1114" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-notificador" value="" style="endArrow=open;endFill=0;endSize=16;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-central" target="class-notificador" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="1042"/>
+              <mxPoint x="2290" y="1042"/>
+            </Array>
+            <mxPoint x="710" y="868" as="sourcePoint"/>
+            <mxPoint x="2290" y="1190" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label-notificador-role" value="+notificador" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="2298" y="1141" width="156" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-notificador-m_src" value="0..*" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="725" y="987" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-notificador-m_dst" value="1" style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=18;fontColor=#223954;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="2299" y="1114" width="65" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-heranca" value="" style="endArrow=block;endFill=0;endSize=22;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;" edge="1" source="class-labirinto" target="class-disputa" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="2010" y="796" as="sourcePoint"/>
+            <mxPoint x="1880" y="796" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-impl-eleg" value="" style="endArrow=block;endFill=0;endSize=22;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;dashed=1;dashPattern=11 8;" edge="1" source="class-elegibilidade" target="class-integracao" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="468" y="1568"/>
+              <mxPoint x="1170" y="1568"/>
+            </Array>
+            <mxPoint x="468" y="1373" as="sourcePoint"/>
+            <mxPoint x="1170" y="1650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-impl-repo" value="" style="endArrow=block;endFill=0;endSize=22;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;dashed=1;dashPattern=11 8;" edge="1" source="class-repositorio" target="class-integracao" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+            <mxPoint x="1390" y="1381" as="sourcePoint"/>
+            <mxPoint x="1390" y="1650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-impl-not" value="" style="endArrow=block;endFill=0;endSize=22;strokeWidth=2.1;strokeColor=#223954;edgeStyle=none;html=1;rounded=0;dashed=1;dashPattern=11 8;" edge="1" source="class-notificador" target="class-integracao" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2300" y="1568"/>
+              <mxPoint x="1630" y="1568"/>
+            </Array>
+            <mxPoint x="2300" y="1381" as="sourcePoint"/>
+            <mxPoint x="1630" y="1650" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="footer-bg" value="" style="rounded=0;fillColor=#EDF2F7;strokeColor=#EDF2F7;" vertex="1" parent="1">
+          <mxGeometry x="0" y="1910" width="2770" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer-text" value="Legado: coleções e colaboradores públicos; não pressupor propriedade exclusiva de partes.  Tipos auxiliares: Modalidade, EstadoDisputa, PlacarPublicado." style="text;html=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=17;fontColor=#3B536B;" vertex="1" parent="1">
+          <mxGeometry x="48" y="1918" width="2600" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
