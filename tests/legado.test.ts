@@ -185,6 +185,42 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
   });
 });
 
+describe('R01 — Arbitro e Equipe com identificação obrigatória e imutável (T01)', () => {
+  it.each(['', '   ', '\t\n'])('rejeita código inválido %j com RangeError', (invalido) => {
+    expect(() => new Arbitro(invalido, 'Bia')).toThrow(RangeError);
+    expect(() => new Equipe(invalido, 'Órbita')).toThrow(RangeError);
+  });
+
+  it.each(['', '   '])('rejeita nome inválido %j com RangeError', (invalido) => {
+    expect(() => new Arbitro('A-01', invalido)).toThrow(RangeError);
+    expect(() => new Equipe('EQ-01', invalido)).toThrow(RangeError);
+  });
+
+  it('rejeita valor que não é string em tempo de execução', () => {
+    expect(() => new Arbitro('A-01', 42 as unknown as string)).toThrow(RangeError);
+    expect(() => new Equipe(undefined as unknown as string, 'Órbita')).toThrow(RangeError);
+  });
+
+  it('não permite alterar código nem nome depois de criados', () => {
+    const bia = new Arbitro('A-01', 'Bia');
+    const equipe = new Equipe('EQ-01', 'Órbita');
+
+    expect(() => {
+      (bia as { codigo: string }).codigo = 'A-99';
+    }).toThrow(TypeError);
+    expect(() => {
+      (bia as { nome: string }).nome = 'Outra';
+    }).toThrow(TypeError);
+    expect(() => {
+      (equipe as { codigo: string }).codigo = 'EQ-99';
+    }).toThrow(TypeError);
+    expect(() => {
+      (equipe as { nome: string }).nome = 'Outra';
+    }).toThrow(TypeError);
+    expect([bia.codigo, bia.nome, equipe.codigo, equipe.nome]).toEqual(['A-01', 'Bia', 'EQ-01', 'Órbita']);
+  });
+});
+
 
 // Matrículas da equipe, obtidas só por operações públicas.
 function matriculas(equipe: Equipe): string[] {
