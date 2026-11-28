@@ -14,7 +14,7 @@ export type PlacarPublicado = {
   pontos: number;
 };
 
-// R01: Lança RangeError e devolve o valor normalizado.
+// R01
 export function exigirTexto(valor: string, campo: string): string {
   if (typeof valor !== 'string' || valor.trim().length === 0) {
     throw new RangeError(`${campo} é obrigatório e não pode ser vazio`);
@@ -34,35 +34,77 @@ export class Participante {
 }
 
 export class Equipe {
-  public integrantes: Participante[] = [];
+  readonly codigo: string;
+  readonly nome: string;
+  // R02/R18: coleção privada; a chave (matrícula) impede duplicatas.
+  readonly #integrantes = new Map<string, Participante>();
 
-  constructor(
-    public readonly codigo: string,
-    public nome: string,
-  ) {}
+  constructor(codigo: string, nome: string) {
+    this.codigo = exigirTexto(codigo, 'Código da equipe');
+    this.nome = exigirTexto(nome, 'Nome da equipe');
+    Object.freeze(this);
+  }
+
+  get quantidadeIntegrantes(): number {
+    return this.#integrantes.size;
+  }
 
   adicionar(participante: Participante): void {
-    this.integrantes.push(participante);
+    if (this.#integrantes.has(participante.matricula)) {
+      throw new Error(`Matrícula ${participante.matricula} já pertence à equipe ${this.codigo}`);
+    }
+    this.#integrantes.set(participante.matricula, participante);
   }
 
   contem(matricula: string): boolean {
-    return this.integrantes.some((p) => p.matricula === matricula);
+    return this.#integrantes.has(matricula);
+  }
+
+  localizar(matricula: string): Participante | undefined {
+    return this.#integrantes.get(matricula);
   }
 
   retirar(matricula: string): Participante {
-    const indice = this.integrantes.findIndex((p) => p.matricula === matricula);
-    if (indice < 0) {
+    const participante = this.#integrantes.get(matricula);
+    if (participante === undefined) {
       throw new Error('Participante não encontrado');
     }
-    return this.integrantes.splice(indice, 1)[0]!;
+    this.#integrantes.delete(matricula);
+    return participante;
+  }
+
+  // R18: devolve cópia; alterar o array não altera a equipe.
+  listarIntegrantes(): Participante[] {
+    return [...this.#integrantes.values()];
+  }
+}
+
+//R03: transfere um participante entre duas equipes. Verifica antes (R19).
+export class CoordenadorTransferencias {
+  transferir(origem: Equipe, destino: Equipe, matricula: string): void {
+    if (origem === destino) {
+      throw new Error('Origem e destino da transferência devem ser equipes distintas');
+    }
+    if (!origem.contem(matricula)) {
+      throw new Error(`Matrícula ${matricula} não pertence à equipe de origem ${origem.codigo}`);
+    }
+    if (destino.contem(matricula)) {
+      throw new Error(`Matrícula ${matricula} já existe na equipe de destino ${destino.codigo}`);
+    }
+    const participante = origem.retirar(matricula);
+    destino.adicionar(participante);
   }
 }
 
 export class Arbitro {
-  constructor(
-    public readonly codigo: string,
-    public nome: string,
-  ) {}
+  readonly codigo: string;
+  readonly nome: string;
+
+  constructor(codigo: string, nome: string) {
+    this.codigo = exigirTexto(codigo, 'Código do árbitro');
+    this.nome = exigirTexto(nome, 'Nome do árbitro');
+    Object.freeze(this);
+  }
 }
 
 export class Rodada {
@@ -179,9 +221,8 @@ export class CentralTorneio {
   public repositorio = new RepositorioPlacares();
   public notificador = new NotificadorArbitros();
 
-  transferirIntegrante(origem: Equipe, destino: Equipe, matricula: string): void {
-    const integrante = origem.retirar(matricula);
-    destino.adicionar(integrante);
+ transferirIntegrante(origem: Equipe, destino: Equipe, matricula: string): void {
+    new CoordenadorTransferencias().transferir(origem, destino, matricula);
   }
 
   calcularPontos(disputa: Disputa): number {
