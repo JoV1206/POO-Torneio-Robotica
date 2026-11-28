@@ -6,13 +6,13 @@
 export type Modalidade = 'ARENA' | 'LABIRINTO';
 export type EstadoDisputa = 'AGENDADA' | 'EM_ANDAMENTO' | 'ENCERRADA';
 
-export type PlacarPublicado = {
+export type PlacarPublicado = Readonly<{
   disputaId: string;
   equipeCodigo: string;
   arbitroCodigo: string;
-    modalidade: string;
+  modalidade: string;
   pontos: number;
-};
+}>;
 
 // R01
 export function exigirTexto(valor: string, campo: string): string {
@@ -270,93 +270,111 @@ export class Disputa {
   }
 }
 
-/** Interface de integração definida na versão legada. */
-export interface OperacoesIntegracao {
+// abstrações de colaboradores do publicador de placares
+export interface VerificadorElegibilidade {
   verificar(equipeCodigo: string): boolean;
+}
+
+export interface RepositorioPlacares{
   salvar(placar: PlacarPublicado): Promise<void>;
-  enviar(arbitroCodigo: string, texto: string): Promise<void>;
 }
 
-export class ServicoElegibilidade implements OperacoesIntegracao {
-  verificar(equipeCodigo: string): boolean {
-    return equipeCodigo !== 'SUSPENSA';
-  }
-
-  async salvar(_placar: PlacarPublicado): Promise<void> {
-    throw new Error('Salvar não é suportado por este serviço');
-  }
-
-  async enviar(_arbitroCodigo: string, _texto: string): Promise<void> {
-    throw new Error('Enviar não é suportado por este serviço');
-  }
+export interface NotificadorArbitros {
+  enviar(arbitroCodigo: string, texto:string): Promise<void>;
 }
 
-export class RepositorioPlacares implements OperacoesIntegracao {
-  public placares: PlacarPublicado[] = [];
+//publica placar, delegando a colaboradores. Lança Error se pré-condições não forem atendidas.
+export class PublicadorPlacares {
+  readonly #elegibilidade: VerificadorElegibilidade;
+  readonly #repositorio: RepositorioPlacares;
+  readonly #notificador:NotificadorArbitros;
 
-  async salvar(placar: PlacarPublicado): Promise<void> {
-    this.placares.push(placar);
+  constructor(
+    elegibilidade: VerificadorElegibilidade,
+    repositorio:RepositorioPlacares,
+    notificador: NotificadorArbitros,
+  ) {
+    this.#elegibilidade = elegibilidade;
+    this.#repositorio = repositorio;
+    this.#notificador=notificador;
   }
 
-  verificar(_equipeCodigo: string): boolean {
-    throw new Error('Verificar não é suportado pelo repositório');
-  }
-
-  async enviar(_arbitroCodigo: string, _texto: string): Promise<void> {
-    throw new Error('Enviar não é suportado pelo repositório');
-  }
-}
-
-export class NotificadorArbitros implements OperacoesIntegracao {
-  public mensagens: Array<{ arbitroCodigo: string; texto: string }> = [];
-
-  async enviar(arbitroCodigo: string, texto: string): Promise<void> {
-    this.mensagens.push({ arbitroCodigo, texto });
-  }
-
-  verificar(_equipeCodigo: string): boolean {
-    throw new Error('Verificar não é suportado pelo notificador');
-  }
-
-  async salvar(_placar: PlacarPublicado): Promise<void> {
-    throw new Error('Salvar não é suportado pelo notificador');
-  }
-}
-
-export class CentralTorneio {
-  public disputas: Disputa[] = [];
-  public elegibilidade = new ServicoElegibilidade();
-  public repositorio = new RepositorioPlacares();
-  public notificador = new NotificadorArbitros();
-
- transferirIntegrante(origem: Equipe, destino: Equipe, matricula: string): void {
-    new CoordenadorTransferencias().transferir(origem, destino, matricula);
-  }
-
-    // Temporário: delega à política da modalidade
-  calcularPontos(disputa: Disputa): number {
-    return disputa.calcularPontos();
-  }
-
-  async publicarPlacar(disputa: Disputa): Promise<PlacarPublicado> {
-    if (!this.elegibilidade.verificar(disputa.equipe.codigo)) {
+  async publicar(disputa: Disputa): Promise<PlacarPublicado> {
+    // 1. Pré-condição local, antes de qualquer colaborador
+    if (disputa.estado !=='ENCERRADA') {
+      throw new Error(`Somente disputas ENCERRADAS podem ser publicadas (estado atual: ${disputa.estado})`);
+    }
+    // 2. Elegibilidade
+    if (!this.#elegibilidade.verificar(disputa.equipe.codigo)) {
       throw new Error('Equipe não elegível');
     }
-
-    const placar: PlacarPublicado = {
+    const placar: PlacarPublicado =Object.freeze({
       disputaId: disputa.id,
       equipeCodigo: disputa.equipe.codigo,
       arbitroCodigo: disputa.arbitro.codigo,
       modalidade: disputa.modalidade,
-            pontos: disputa.calcularPontos(),
-    };
-
-    await this.repositorio.salvar(placar);
-    await this.notificador.enviar(
-      disputa.arbitro.codigo,
-      `Placar ${disputa.id}: ${placar.pontos} ponto(s)`,
-    );
-    this.disputas.push(disputa);
+      pontos: disputa.calcularPontos(),
+    });
+    
+     await this.#repositorio.salvar(placar);
+    
+    await this.#notificador.enviar(placar.arbitroCodigo, `Placar ${placar.disputaId}: ${placar.pontos} ponto(s)`);
     return placar;
+  }
+}
+
+export class ElegibilidadePorSuspensao implements VerificadorElegibilidade {
+  readonly #suspensas: ReadonlySet<string>;
+
+  constructor(codigosSuspensos: Iterable<string> = ['SUSPENSA']) {
+    this.#suspensas =new Set(codigosSuspensos);
+  }
+
+  verificar(equipeCodigo: string): boolean {
+    return !this.#suspensas.has(equipeCodigo);
+  }
+}
+
+export class RepositorioPlacaresEmMemoria implements RepositorioPlacares {
+  readonly #placares: PlacarPublicado[] = [];
+
+  async salvar(placar: PlacarPublicado):Promise<void> {
+    this.#placares.push({ ...placar });
+  }
+
+  listar(): PlacarPublicado[] {
+    return this.#placares.map((p) => ({ ...p }));
+  }
+}
+
+export type MensagemArbitro = Readonly<{ arbitroCodigo: string;texto: string }>;
+
+export class NotificadorArbitrosEmMemoria implements NotificadorArbitros {
+  readonly #mensagens: MensagemArbitro[] = [];
+
+  async enviar(arbitroCodigo: string, texto: string): Promise<void> {
+    this.#mensagens.push({ arbitroCodigo, texto });
+  }
+
+  listar(): MensagemArbitro[] {
+    return this.#mensagens.map((m)=> ({ ...m }));
+  }
+}
+
+export class CentralTorneio {
+  readonly elegibilidade = new ElegibilidadePorSuspensao();
+  readonly repositorio = new RepositorioPlacaresEmMemoria();
+  readonly notificador = new NotificadorArbitrosEmMemoria();
+
+  transferirIntegrante(origem: Equipe, destino: Equipe, matricula: string): void {
+    new CoordenadorTransferencias().transferir(origem, destino, matricula);
+  }
+
+  calcularPontos(disputa: Disputa):number {
+    return disputa.calcularPontos();
+  }
+
+  publicarPlacar(disputa: Disputa): Promise<PlacarPublicado> {
+    return new PublicadorPlacares(this.elegibilidade, this.repositorio,this.notificador).publicar(disputa);
   }
 }
