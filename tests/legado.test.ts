@@ -154,4 +154,32 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
     expect(enviar).not.toHaveBeenCalled();
   });
 
+  // 2° modificação: R01 - T01
+  describe('R01 — Participante com identificação obrigatória e imutável (T01)', () => {
+  it.each(['', '   ', '\t\n'])('rejeita matrícula inválida %j com RangeError', (invalida) => {
+    expect(() => new Participante(invalida, 'Ana')).toThrow(RangeError);
+  });
+
+  it.each(['', '   '])('rejeita nome inválido %j com RangeError', (invalido) => {
+    expect(() => new Participante('MAT-01', invalido)).toThrow(RangeError);
+  });
+
+  it('rejeita valor que não é string em tempo de execução', () => {
+    expect(() => new Participante(undefined as unknown as string, 'Ana')).toThrow(RangeError);
+  });
+
+  it('não permite alterar matrícula nem nome depois de criado', () => {
+    const ana = new Participante('MAT-01', 'Ana');
+
+    expect(() => {
+      (ana as { matricula: string }).matricula = 'MAT-99';
+    }).toThrow(TypeError);
+    expect(() => {
+      (ana as { nome: string }).nome = 'Outra';
+    }).toThrow(TypeError);
+    expect(ana.matricula).toBe('MAT-01');
+    expect(ana.nome).toBe('Ana');
+  });
+});
+
 });
