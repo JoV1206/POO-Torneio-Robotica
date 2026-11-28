@@ -10,7 +10,7 @@ export type PlacarPublicado = {
   disputaId: string;
   equipeCodigo: string;
   arbitroCodigo: string;
-  modalidade: Modalidade;
+    modalidade: string;
   pontos: number;
 };
 
@@ -107,18 +107,10 @@ export class Arbitro {
   }
 }
 
-export class Rodada {
-  constructor(
-    public numero: number,
-    public acertos: number,
-    public faltas: number,
-  ) {}
-}
-
 // Dados de uma rodada usados no cálculo
 export type DadosRodada = Readonly<{ numero: number; acertos: number; faltas: number }>;
 
-// R06/R09: inteiro dentro do intervalo [minimo, maximo]. Lança RangeError
+// R06/R09: inteiro dentro do intervalo [minimo, maximo]. Lança RangeError.
 export function exigirInteiroEntre(valor: number, minimo: number, maximo: number, campo: string): number {
   if (!Number.isInteger(valor) || valor < minimo || valor > maximo) {
     throw new RangeError(`${campo} deve ser inteiro entre ${minimo} e ${maximo}`);
@@ -126,7 +118,8 @@ export function exigirInteiroEntre(valor: number, minimo: number, maximo: number
   return valor;
 }
 
-//R09/R12: abstração da pontuação
+// R09/R12: abstração da pontuação
+
 export abstract class PoliticaPontuacao {
   readonly modalidade: string;
   readonly #valorPorAcerto: number;
@@ -138,7 +131,6 @@ export abstract class PoliticaPontuacao {
     this.#descontoPorFalta = exigirInteiroEntre(descontoPorFalta, 0, 1000, 'Desconto por falta');
   }
 
-  // pontos = max(0, totalAcertos × valorPorAcerto − totalFaltas × descontoPorFalta)
   calcular(rodadas: readonly DadosRodada[]): number {
     let totalAcertos = 0;
     let totalFaltas = 0;
@@ -150,64 +142,131 @@ export abstract class PoliticaPontuacao {
   }
 }
 
-// R10: acerto vale 10, falta desconta 2.
+// R10: acerto vale 10, falta desconta 2
 export class PoliticaArena extends PoliticaPontuacao {
   constructor() {
     super('ARENA', 10, 2);
   }
 }
 
-// R11: acerto vale 7, falta desconta 1.
+//R11: acerto vale 7, falta desconta 1
 export class PoliticaLabirinto extends PoliticaPontuacao {
   constructor() {
     super('LABIRINTO', 7, 1);
   }
 }
 
-export class Disputa {
-  public estado: EstadoDisputa = 'AGENDADA';
-  public rodadas: Rodada[] = [];
+export const LIMITE_RODADAS = 100;
+export const LIMITE_POR_RODADA = 100;
 
-  constructor(
-    public readonly id: string,
-    public readonly equipe: Equipe,
-    public readonly arbitro: Arbitro,
-    public readonly modalidade: Modalidade,
-  ) {}
+/**
+ * R07: parte da composição Disputa ◆— Rodada. NÃO é exportada: só a Disputa cria rodadas,
+ * e para fora saem apenas cópias (DadosRodada).
+ */
+class Rodada {
+  readonly numero: number;
+  readonly acertos: number;
+  readonly faltas: number;
 
-  iniciar(): void {
-    this.estado = 'EM_ANDAMENTO';
+  constructor(numero: number, acertos: number, faltas: number) {
+    this.numero = numero;
+    this.acertos = exigirInteiroEntre(acertos, 0, LIMITE_POR_RODADA, 'Acertos');
+    this.faltas = exigirInteiroEntre(faltas, 0, LIMITE_POR_RODADA, 'Faltas');
+    Object.freeze(this);
   }
 
-  registrarRodada(acertos: number, faltas: number): Rodada {
-    const rodada = new Rodada(this.rodadas.length + 1, acertos, faltas);
-    this.rodadas.push(rodada);
-    return rodada;
-  }
-
-  listarRodadas(): Rodada[] {
-    return this.rodadas;
-  }
-
-  encerrar(): void {
-    this.estado = 'ENCERRADA';
+  /** Cópia nova a cada chamada: a instância interna nunca sai da disputa. */
+  paraDados(): DadosRodada {
+    return { numero: this.numero, acertos: this.acertos, faltas: this.faltas };
   }
 }
 
 /**
- * Especialização legada utilizada em disputas da modalidade LABIRINTO.
- * O contrato geral da disputa encontra-se no enunciado da avaliação.
+ * Disputa: AGENDADA → EM_ANDAMENTO → ENCERRADA (R04–R08).
+ * Equipe e árbitro são associados; as rodadas são compostas; a pontuação é delegada à política (R12).
  */
-export class DisputaLabirinto extends Disputa {
-  constructor(id: string, equipe: Equipe, arbitro: Arbitro) {
-    super(id, equipe, arbitro, 'LABIRINTO');
+export class Disputa {
+  readonly id: string;
+  readonly #equipe: Equipe;
+  readonly #arbitro: Arbitro;
+  readonly #politica: PoliticaPontuacao;
+  readonly #rodadas: Rodada[] = [];
+  #estado: EstadoDisputa = 'AGENDADA';
+
+  constructor(id: string, equipe: Equipe, arbitro: Arbitro, politica: PoliticaPontuacao) {
+    this.id = exigirTexto(id, 'Identificador da disputa');
+    if (equipe == null) throw new TypeError('Disputa exige uma equipe');
+    if (arbitro == null) throw new TypeError('Disputa exige um árbitro');
+    if (politica == null) throw new TypeError('Disputa exige uma política de pontuação');
+    this.#equipe = equipe;
+    this.#arbitro = arbitro;
+    this.#politica = politica;
+    Object.freeze(this);
   }
 
-  override encerrar(): void {
-    if (this.rodadas.length < 2) {
-      throw new Error('Uma disputa de labirinto exige duas rodadas');
+  get equipe(): Equipe {
+    return this.#equipe;
+  }
+
+  get arbitro(): Arbitro {
+    return this.#arbitro;
+  }
+
+  get modalidade(): string {
+    return this.#politica.modalidade;
+  }
+
+  get estado(): EstadoDisputa {
+    return this.#estado;
+  }
+
+  get quantidadeRodadas(): number {
+    return this.#rodadas.length;
+  }
+
+  /** R05: só de AGENDADA, e com equipe que tenha integrante. */
+  iniciar(): void {
+    this.#exigirEstado('AGENDADA', 'iniciar');
+    if (this.#equipe.quantidadeIntegrantes === 0) {
+      throw new Error('Não é possível iniciar a disputa: a equipe não possui integrantes');
     }
-    super.encerrar();
+    this.#estado = 'EM_ANDAMENTO';
+  }
+
+  /** R06/R07: única forma de criar rodada; valida tudo antes do push (R19). */
+  registrarRodada(acertos: number, faltas: number): DadosRodada {
+    this.#exigirEstado('EM_ANDAMENTO', 'registrar rodada');
+    if (this.#rodadas.length >= LIMITE_RODADAS) {
+      throw new RangeError(`A disputa admite no máximo ${LIMITE_RODADAS} rodadas`);
+    }
+    const rodada = new Rodada(this.#rodadas.length + 1, acertos, faltas);
+    this.#rodadas.push(rodada);
+    return rodada.paraDados();
+  }
+
+  /** R07/R18: cópias novas a cada consulta. */
+  listarRodadas(): DadosRodada[] {
+    return this.#rodadas.map((rodada) => rodada.paraDados());
+  }
+
+  /** R08: EM_ANDAMENTO e ao menos uma rodada, para qualquer modalidade. */
+  encerrar(): void {
+    this.#exigirEstado('EM_ANDAMENTO', 'encerrar');
+    if (this.#rodadas.length === 0) {
+      throw new Error('Não é possível encerrar uma disputa sem rodadas');
+    }
+    this.#estado = 'ENCERRADA';
+  }
+
+  /** R12: delega à política; a disputa não conhece a modalidade concreta. */
+  calcularPontos(): number {
+    return this.#politica.calcular(this.listarRodadas());
+  }
+
+  #exigirEstado(esperado: EstadoDisputa, operacao: string): void {
+    if (this.#estado !== esperado) {
+      throw new Error(`Não é possível ${operacao}: disputa está ${this.#estado}, esperado ${esperado}`);
+    }
   }
 }
 
@@ -276,11 +335,7 @@ export class CentralTorneio {
 
     // Temporário: delega à política da modalidade
   calcularPontos(disputa: Disputa): number {
-    const politicas: Record<Modalidade, PoliticaPontuacao> = {
-      ARENA: new PoliticaArena(),
-      LABIRINTO: new PoliticaLabirinto(),
-    };
-    return politicas[disputa.modalidade].calcular(disputa.rodadas);
+    return disputa.calcularPontos();
   }
 
   async publicarPlacar(disputa: Disputa): Promise<PlacarPublicado> {
@@ -293,7 +348,7 @@ export class CentralTorneio {
       equipeCodigo: disputa.equipe.codigo,
       arbitroCodigo: disputa.arbitro.codigo,
       modalidade: disputa.modalidade,
-      pontos: this.calcularPontos(disputa),
+            pontos: disputa.calcularPontos(),
     };
 
     await this.repositorio.salvar(placar);

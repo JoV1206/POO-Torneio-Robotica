@@ -21,7 +21,8 @@ function disputaEncerrada(
 ): Disputa {
   const equipe = new Equipe(equipeCodigo, 'Órbita');
   equipe.adicionar(new Participante('MAT-01', 'Ana'));
-  const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), modalidade);
+    const politica = modalidade === 'ARENA' ? new PoliticaArena() : new PoliticaLabirinto();
+  const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), politica);
   disputa.iniciar();
   for (const [acertos, faltas] of rodadas) disputa.registrarRodada(acertos, faltas);
   disputa.encerrar();
@@ -55,7 +56,7 @@ describe('Caracterização inicial — comportamentos válidos do legado', () =>
   it('calcula pontuação ARENA para uma disputa encerrada', () => {
     const equipe = new Equipe('EQ-01', 'Órbita');
     equipe.adicionar(new Participante('MAT-01', 'Ana'));
-    const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), 'ARENA');
+    const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), new PoliticaArena());
     disputa.iniciar();
     disputa.registrarRodada(3, 1);
     disputa.encerrar();
@@ -66,7 +67,7 @@ describe('Caracterização inicial — comportamentos válidos do legado', () =>
   it('retorna o placar correto na publicação válida', async () => {
     const equipe = new Equipe('EQ-01', 'Órbita');
     equipe.adicionar(new Participante('MAT-01', 'Ana'));
-    const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), 'LABIRINTO');
+    const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), new PoliticaLabirinto());
     disputa.iniciar();
     disputa.registrarRodada(2, 1);
     disputa.encerrar();
@@ -99,7 +100,7 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
   it('segue o fluxo de estados AGENDADA → EM_ANDAMENTO → ENCERRADA', () => {
     const equipe = new Equipe('EQ-01', 'Órbita');
     equipe.adicionar(new Participante('MAT-01', 'Ana'));
-    const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), 'ARENA');
+    const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), new PoliticaArena());
 
     expect(disputa.estado).toBe('AGENDADA');
     disputa.iniciar();
