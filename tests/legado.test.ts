@@ -9,8 +9,12 @@ import {
   PoliticaArena,
   PoliticaLabirinto,
   PoliticaPontuacao,
+  PublicadorPlacares,
   type DadosRodada,
   type Modalidade,
+  type NotificadorArbitros,
+  type RepositorioPlacares,
+  type VerificadorElegibilidade,
 } from '../src/legado';
 
 // Função auxiliar para criar uma disputa encerrada
@@ -659,7 +663,7 @@ describe('R12 — a disputa delega o cálculo à política (polimorfismo)', () =
   it('uma modalidade nova funciona na disputa sem alterar a classe Disputa (OCP)', () => {
     class PoliticaDobro extends PoliticaPontuacao {
       constructor() {
-        super('DOBRO', 2, 1);
+        super('DOBRO',2,1);
       }
     }
     const disputa = emAndamento(new PoliticaDobro());
@@ -667,5 +671,182 @@ describe('R12 — a disputa delega o cálculo à política (polimorfismo)', () =
 
     expect(disputa.modalidade).toBe('DOBRO');
     expect(disputa.calcularPontos()).toBe(6);
+  });
+});
+
+//Publicação com Mock Objects (R13–R17)
+
+function criarMocks(elegivel = true) {
+  const elegibilidade = { verificar: vi.fn((_codigo: string) => elegivel) } satisfies VerificadorElegibilidade;
+  const repositorio = { salvar: vi.fn().mockResolvedValue(undefined) } satisfies RepositorioPlacares;
+  const notificador ={ enviar: vi.fn().mockResolvedValue(undefined) } satisfies NotificadorArbitros;
+  const publicador = new PublicadorPlacares(elegibilidade, repositorio, notificador);
+  return { elegibilidade, repositorio, notificador, publicador };
+}
+
+//Disputa na etapa pedida
+function disputaNaEtapa(
+  etapa: 'AGENDADA' | 'EM_ANDAMENTO' | 'ENCERRADA',
+  politica: PoliticaPontuacao = new PoliticaArena(),
+): Disputa {
+  const disputa =novaDisputa(politica);
+  if (etapa === 'AGENDADA') return disputa;
+  disputa.iniciar();
+  disputa.registrarRodada(3, 1);
+  if (etapa === 'ENCERRADA') disputa.encerrar();
+  return disputa;
+}
+
+// Promise controlada manualmente: permite observar o sistema com a operação pendente
+function adiada<T = void>() {
+  let resolver!:(valor: T) => void;
+  let rejeitar!: (erro: unknown)=> void;
+  const promessa = new Promise<T>((res, rej) => {
+    resolver = res;
+    rejeitar = rej;
+  });
+  return { promessa,resolver, rejeitar };
+}
+
+describe('R13 — pré-condições da publicação (T15, T16)', () => {
+  it.each(['AGENDADA', 'EM_ANDAMENTO'] as const)(
+    'T15: disputa %s é rejeitada sem acionar nenhum colaborador',
+    async (etapa) => {
+      const { publicador, elegibilidade,repositorio, notificador } = criarMocks();
+
+      await expect(publicador.publicar(disputaNaEtapa(etapa))).rejects.toThrow(Error);
+
+      expect(elegibilidade.verificar).not.toHaveBeenCalled();
+      expect(repositorio.salvar).not.toHaveBeenCalled();
+      expect(notificador.enviar).not.toHaveBeenCalled();
+    },
+  );
+
+  it('T16: equipe não elegível lança "Equipe não elegível" sem registro nem notificação', async () => {
+    const { publicador, elegibilidade, repositorio, notificador } =criarMocks(false);
+
+    await expect(publicador.publicar(disputaNaEtapa('ENCERRADA'))).rejects.toThrow(new Error('Equipe não elegível'));
+
+    expect(elegibilidade.verificar).toHaveBeenCalledExactlyOnceWith('EQ-01');
+    expect(repositorio.salvar).not.toHaveBeenCalled();
+    expect(notificador.enviar).not.toHaveBeenCalled();
+  });
+
+  it('falha do verificador de elegibilidade é propagada sem efeitos externos', async () => {
+    const { publicador, elegibilidade, repositorio, notificador } = criarMocks();
+    elegibilidade.verificar.mockImplementation(() => {
+      throw new Error('serviço de elegibilidade indisponível');
+    });
+
+    await expect(publicador.publicar(disputaNaEtapa('ENCERRADA'))).rejects.toThrow('indisponível');
+    expect(repositorio.salvar).not.toHaveBeenCalled();
+    expect(notificador.enviar).not.toHaveBeenCalled();
+  });
+});
+
+describe('R14–R15 — publicação bem-sucedida (T17)', () => {
+  it.each([
+    ['ARENA', () => new PoliticaArena(), 28],
+    ['LABIRINTO', () => new PoliticaLabirinto(), 20],
+  ] as Array<[string, () => PoliticaPontuacao, number]>)(
+    'T17: %s registra o resumo uma vez e notifica uma vez',
+    async (modalidade, criar, pontos) => {
+      const { publicador, elegibilidade, repositorio, notificador } = criarMocks();
+      const esperado = { disputaId: 'D-01', equipeCodigo: 'EQ-01', arbitroCodigo: 'A-01', modalidade, pontos };
+
+      const placar = await publicador.publicar(disputaNaEtapa('ENCERRADA', criar()));
+
+      expect(placar).toEqual(esperado);
+      expect(elegibilidade.verificar).toHaveBeenCalledExactlyOnceWith('EQ-01');
+      expect(repositorio.salvar).toHaveBeenCalledExactlyOnceWith(esperado);
+      expect(notificador.enviar).toHaveBeenCalledExactlyOnceWith('A-01', `Placar D-01: ${pontos} ponto(s)`);
+    },
+  );
+
+  it('o resumo devolvido é imutável e igual ao registrado', async () => {
+    const { publicador, repositorio }= criarMocks();
+
+    const placar = await publicador.publicar(disputaNaEtapa('ENCERRADA'));
+
+    expect(Object.isFrozen(placar)).toBe(true);
+    expect(repositorio.salvar.mock.calls[0]?.[0]).toEqual(placar);
+  });
+});
+
+describe('R16 — falhas dos colaboradores assíncronos (T18, T19)', () => {
+  it('T18: rejeição do registro é propagada e impede a notificação', async () => {
+    const { publicador, repositorio, notificador }= criarMocks();
+    const falha = new Error('repositório indisponível');
+    repositorio.salvar.mockRejectedValueOnce(falha);
+
+
+    await expect(publicador.publicar(disputaNaEtapa('ENCERRADA'))).rejects.toBe(falha);
+
+    expect(repositorio.salvar).toHaveBeenCalledTimes(1);
+    expect(notificador.enviar).not.toHaveBeenCalled();
+  });
+
+  it('T19: rejeição da notificação é propagada e o registro permanece efetuado', async () => {
+    const { publicador, repositorio, notificador } = criarMocks();
+    const falha = new Error('notificador indisponível');
+    notificador.enviar.mockRejectedValueOnce(falha);
+
+    await expect(publicador.publicar(disputaNaEtapa('ENCERRADA'))).rejects.toBe(falha);
+
+    expect(repositorio.salvar).toHaveBeenCalledTimes(1);
+    expect(notificador.enviar).toHaveBeenCalledTimes(1);
+    //O contrato do repositório não tem operação de desfazer
+    expect(Object.keys(repositorio)).toEqual(['salvar']);
+  });
+});
+
+describe('R15 — notificação só após a conclusão do registro (T20)', () => {
+  it('T20: enviar() não começa enquanto a Promise de salvar() está pendente', async () => {
+    const { publicador, repositorio, notificador } = criarMocks();
+    const registro = adiada();
+    repositorio.salvar.mockReturnValueOnce(registro.promessa);
+
+    const publicacao = publicador.publicar(disputaNaEtapa('ENCERRADA'));
+
+    // Esvazia a fila de microtarefas
+    await new Promise((r) => setTimeout(r, 0));
+    expect(repositorio.salvar).toHaveBeenCalledTimes(1);
+    expect(notificador.enviar).not.toHaveBeenCalled();
+
+    registro.resolver();
+    await publicacao;
+
+    expect(notificador.enviar).toHaveBeenCalledTimes(1);
+  });
+
+  it('T20: a ordem de CONCLUSÃO é registro → notificação', async () => {
+    const eventos: string[] =[];
+    const { publicador, repositorio, notificador } = criarMocks();
+    repositorio.salvar.mockImplementationOnce(async () => {
+      eventos.push('salvar:inicio');
+      await new Promise((r) => setTimeout(r, 5));
+      eventos.push('salvar:fim');
+    });
+    notificador.enviar.mockImplementationOnce(async() =>{
+      eventos.push('enviar:inicio');
+      eventos.push('enviar:fim');
+    });
+
+    await publicador.publicar(disputaNaEtapa('ENCERRADA'));
+
+    expect(eventos).toEqual(['salvar:inicio', 'salvar:fim', 'enviar:inicio', 'enviar:fim']);
+  });
+
+  it('T20: se o registro pendente for rejeitado, a notificação nunca começa', async () => {
+    const { publicador, repositorio, notificador }=criarMocks();
+    const registro =adiada();
+    repositorio.salvar.mockReturnValueOnce(registro.promessa);
+
+    const publicacao = publicador.publicar(disputaNaEtapa('ENCERRADA'));
+    await new Promise((r)=> setTimeout(r, 0));
+    registro.rejeitar(new Error('timeout'));
+
+    await expect(publicacao).rejects.toThrow('timeout');
+    expect(notificador.enviar).not.toHaveBeenCalled();
   });
 });
