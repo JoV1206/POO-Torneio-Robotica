@@ -6,6 +6,10 @@ import {
   Disputa,
   Equipe,
   Participante,
+  PoliticaArena,
+  PoliticaLabirinto,
+  PoliticaPontuacao,
+  type DadosRodada,
   type Modalidade,
 } from '../src/legado';
 
@@ -328,5 +332,105 @@ describe('R03 — transferência atômica entre equipes (T04, T05)', () => {
 
     expect(origem.localizar('MAT-01')).toBe(ana);
     expect(matriculas(origem)).toEqual(['MAT-01']);
+  });
+});
+
+// Rodadas no formato aceito pelas políticas
+function rodadas(...pares: Array<[number, number]>): DadosRodada[] {
+  return pares.map(([acertos, faltas], i) => ({ numero: i + 1, acertos, faltas }));
+}
+
+describe('R09–R11 — políticas de pontuação ARENA e LABIRINTO (T13, T14)', () => {
+  it.each([
+    ['ARENA', 3, 1, 28],
+    ['LABIRINTO', 2, 1, 13],
+    ['ARENA', 0, 4, 0],
+    ['LABIRINTO', 2, 20, 0],
+    ['ARENA', 0, 0, 0],
+    ['LABIRINTO', 100, 0, 700],
+  ] as const)('%s: %i acertos e %i faltas → %i pontos', (modalidade, acertos, faltas, esperado) => {
+    const politica = modalidade === 'ARENA' ? new PoliticaArena() : new PoliticaLabirinto();
+    expect(politica.calcular(rodadas([acertos, faltas]))).toBe(esperado);
+  });
+
+  it('T13: soma os totais de todas as rodadas antes de aplicar os coeficientes', () => {
+    expect(new PoliticaArena().calcular(rodadas([3, 1], [1, 0]))).toBe(38);
+    expect(new PoliticaLabirinto().calcular(rodadas([2, 1], [1, 3]))).toBe(17);
+  });
+
+  it('T14: aplica o piso zero sobre o total final, não por rodada', () => {
+    // Rodada 1 isolada daria -10; o total (3 acertos, 5 faltas) dá 30 - 10 = 20.
+    expect(new PoliticaArena().calcular(rodadas([0, 5], [3, 0]))).toBe(20);
+    expect(new PoliticaArena().calcular(rodadas([1, 100], [1, 100]))).toBe(0);
+  });
+
+  it('sem rodadas o resultado é zero', () => {
+    expect(new PoliticaArena().calcular([])).toBe(0);
+    expect(new PoliticaLabirinto().calcular([])).toBe(0);
+  });
+
+  it('cada política identifica a sua modalidade', () => {
+    expect(new PoliticaArena().modalidade).toBe('ARENA');
+    expect(new PoliticaLabirinto().modalidade).toBe('LABIRINTO');
+  });
+
+  it('o pior caso permitido (100 rodadas × 100 acertos) é inteiro seguro', () => {
+    const maximo = Array.from({ length: 100 }, (): [number, number] => [100, 0]);
+    const pontos = new PoliticaArena().calcular(rodadas(...maximo));
+
+    expect(pontos).toBe(100_000);
+    expect(Number.isSafeInteger(pontos)).toBe(true);
+  });
+});
+
+describe('R12 — polimorfismo das políticas (LSP e OCP)', () => {
+  // As instâncias são criadas DENTRO do teste
+
+  it.each([
+    ['ARENA', () => new PoliticaArena()],
+    ['LABIRINTO', () => new PoliticaLabirinto()],
+  ] as Array<[string, () => PoliticaPontuacao]>)(
+    '%s cumpre o contrato comum: inteiro não negativo para qualquer entrada válida',
+    (_m, criar) => {
+      const politica = criar();
+      for (const caso of [[], rodadas([0, 0]), rodadas([5, 100]), rodadas([100, 0], [0, 100])]) {
+        const pontos = politica.calcular(caso);
+        expect(Number.isInteger(pontos)).toBe(true);
+        expect(pontos).toBeGreaterThanOrEqual(0);
+      }
+    },
+  );
+
+  it('uma nova modalidade entra por extensão, sem alterar código existente (OCP)', () => {
+    class PoliticaDobro extends PoliticaPontuacao {
+      constructor() {
+        super('DOBRO', 2, 1);
+      }
+    }
+
+    expect(new PoliticaDobro().calcular(rodadas([4, 2]))).toBe(6);
+    expect(new PoliticaDobro().modalidade).toBe('DOBRO');
+  });
+
+  it('coeficientes inválidos são rejeitados na construção, protegendo o contrato (LSP)', () => {
+    class Negativa extends PoliticaPontuacao {
+      constructor() {
+        super('NEGATIVA', -1, 0);
+      }
+    }
+    class Fracionaria extends PoliticaPontuacao {
+      constructor() {
+        super('FRACAO', 1.5, 0);
+      }
+    }
+    class SemNome extends PoliticaPontuacao {
+      constructor() {
+        super('  ', 1, 1);
+      }
+    }
+
+    expect(() => new Negativa()).toThrow(RangeError);
+    expect(() => new Fracionaria()).toThrow(RangeError);
+    expect(() => new SemNome()).toThrow(RangeError);
   });
 });
