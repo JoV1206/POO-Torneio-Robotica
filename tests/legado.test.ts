@@ -434,3 +434,237 @@ describe('R12 — polimorfismo das políticas (LSP e OCP)', () => {
     expect(() => new SemNome()).toThrow(RangeError);
   });
 });
+
+// Disputa nova (AGENDADA)
+function novaDisputa(politica: PoliticaPontuacao = new PoliticaArena(), comIntegrante = true): Disputa {
+  const equipe = new Equipe('EQ-01', 'Órbita');
+  if (comIntegrante) equipe.adicionar(new Participante('MAT-01', 'Ana'));
+  return new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), politica);
+}
+
+function emAndamento(politica?: PoliticaPontuacao): Disputa {
+  const disputa = novaDisputa(politica);
+  disputa.iniciar();
+  return disputa;
+}
+
+describe('R04 — criação da disputa (T06)', () => {
+  it('T06: nasce AGENDADA, sem rodadas, com equipe, árbitro e modalidade', () => {
+    const disputa = novaDisputa();
+
+    expect(disputa.estado).toBe('AGENDADA');
+    expect(disputa.listarRodadas()).toEqual([]);
+    expect(disputa.quantidadeRodadas).toBe(0);
+    expect(disputa.id).toBe('D-01');
+    expect(disputa.modalidade).toBe('ARENA');
+    expect(disputa.equipe.codigo).toBe('EQ-01');
+    expect(disputa.arbitro.codigo).toBe('A-01');
+  });
+
+  it('exige identificador, equipe, árbitro e política definidos', () => {
+    const equipe = new Equipe('EQ-01', 'Órbita');
+    const arbitro = new Arbitro('A-01', 'Bia');
+    const arena = new PoliticaArena();
+
+    expect(() => new Disputa('  ', equipe, arbitro, arena)).toThrow(RangeError);
+    expect(() => new Disputa('D-01', undefined as unknown as Equipe, arbitro, arena)).toThrow(TypeError);
+    expect(() => new Disputa('D-01', equipe, null as unknown as Arbitro, arena)).toThrow(TypeError);
+    expect(() => new Disputa('D-01', equipe, arbitro, undefined as unknown as PoliticaArena)).toThrow(TypeError);
+  });
+
+  it('equipe e árbitro são associados (mesma instância), e o id não muda', () => {
+    const equipe = new Equipe('EQ-01', 'Órbita');
+    const arbitro = new Arbitro('A-01', 'Bia');
+    const disputa = new Disputa('D-01', equipe, arbitro, new PoliticaArena());
+
+    expect(disputa.equipe).toBe(equipe);
+    expect(disputa.arbitro).toBe(arbitro);
+    expect(() => {
+      (disputa as { id: string }).id = 'OUTRO';
+    }).toThrow(TypeError);
+  });
+
+  it('o estado não pode ser alterado por fora', () => {
+    const disputa = novaDisputa();
+
+    expect(() => {
+      (disputa as { estado: string }).estado = 'ENCERRADA';
+    }).toThrow(TypeError);
+    expect(disputa.estado).toBe('AGENDADA');
+  });
+});
+
+describe('R05 — início (T07)', () => {
+  it('T07: não inicia com equipe vazia e preserva o estado', () => {
+    const disputa = novaDisputa(new PoliticaArena(), false);
+
+    expect(() => disputa.iniciar()).toThrow(Error);
+    expect(disputa.estado).toBe('AGENDADA');
+  });
+
+  it('não inicia duas vezes nem depois de encerrada', () => {
+    const disputa = emAndamento();
+    expect(() => disputa.iniciar()).toThrow(Error);
+    expect(disputa.estado).toBe('EM_ANDAMENTO');
+
+    disputa.registrarRodada(1, 0);
+    disputa.encerrar();
+    expect(() => disputa.iniciar()).toThrow(Error);
+    expect(disputa.estado).toBe('ENCERRADA');
+  });
+});
+
+describe('R06 — registro de rodadas (T08, T09)', () => {
+  it('T08: em andamento, numera as rodadas a partir de 1', () => {
+    const disputa = emAndamento();
+
+    const r1 = disputa.registrarRodada(3, 1);
+    const r2 = disputa.registrarRodada(0, 0);
+    const r3 = disputa.registrarRodada(100, 100);
+
+    expect([r1.numero, r2.numero, r3.numero]).toEqual([1, 2, 3]);
+    expect(disputa.listarRodadas()).toEqual([
+      { numero: 1, acertos: 3, faltas: 1 },
+      { numero: 2, acertos: 0, faltas: 0 },
+      { numero: 3, acertos: 100, faltas: 100 },
+    ]);
+  });
+
+  it('não registra rodada fora de EM_ANDAMENTO', () => {
+    const agendada = novaDisputa();
+    expect(() => agendada.registrarRodada(1, 0)).toThrow(Error);
+    expect(agendada.quantidadeRodadas).toBe(0);
+
+    const encerrada = emAndamento();
+    encerrada.registrarRodada(1, 0);
+    encerrada.encerrar();
+    expect(() => encerrada.registrarRodada(1, 0)).toThrow(Error);
+    expect(encerrada.quantidadeRodadas).toBe(1);
+  });
+
+  it.each([
+    [-1, 0],
+    [0, -1],
+    [101, 0],
+    [0, 101],
+    [1.5, 0],
+    [0, 0.1],
+    [Number.NaN, 0],
+    [0, Number.POSITIVE_INFINITY],
+  ])('T09: rejeita (%s acertos, %s faltas) com RangeError e preserva as rodadas', (acertos, faltas) => {
+    const disputa = emAndamento();
+    disputa.registrarRodada(2, 1);
+
+    expect(() => disputa.registrarRodada(acertos, faltas)).toThrow(RangeError);
+
+    expect(disputa.listarRodadas()).toEqual([{ numero: 1, acertos: 2, faltas: 1 }]);
+    expect(disputa.estado).toBe('EM_ANDAMENTO');
+  });
+
+  it('T09: aceita até 100 rodadas e rejeita a 101ª preservando as anteriores', () => {
+    const disputa = emAndamento();
+    for (let i = 0; i < 100; i++) disputa.registrarRodada(1, 0);
+
+    expect(() => disputa.registrarRodada(1, 0)).toThrow(RangeError);
+
+    expect(disputa.quantidadeRodadas).toBe(100);
+    expect(disputa.listarRodadas().at(-1)?.numero).toBe(100);
+  });
+});
+
+describe('R07 — composição das rodadas (T10)', () => {
+  it('T10: alterar a lista devolvida não altera a disputa', () => {
+    const disputa = emAndamento();
+    disputa.registrarRodada(3, 1);
+
+    const lista = disputa.listarRodadas();
+    lista.push({ numero: 99, acertos: 100, faltas: 0 });
+    lista.splice(0, 1);
+
+    expect(disputa.listarRodadas()).toEqual([{ numero: 1, acertos: 3, faltas: 1 }]);
+    expect(disputa.calcularPontos()).toBe(28);
+  });
+
+  it('T10: alterar os dados de uma rodada devolvida não altera a disputa', () => {
+    const disputa = emAndamento();
+    const devolvida = disputa.registrarRodada(3, 1) as { acertos: number };
+    const consultada = disputa.listarRodadas()[0] as { faltas: number };
+
+    try {
+      devolvida.acertos = 100;
+      consultada.faltas = 0;
+    } catch {
+      // Uma cópia congelada também atende ao contrato; o que importa é o estado interno.
+    }
+
+    expect(disputa.listarRodadas()).toEqual([{ numero: 1, acertos: 3, faltas: 1 }]);
+    expect(disputa.calcularPontos()).toBe(28);
+  });
+
+  it('T10: a coleção interna de rodadas não é acessível por fora', () => {
+    const disputa = emAndamento();
+
+    expect(Object.keys(disputa)).not.toContain('rodadas');
+  });
+});
+
+describe('R08 — encerramento (T11, T12)', () => {
+  it('T11: não encerra sem rodadas e preserva o estado', () => {
+    const disputa = emAndamento();
+
+    expect(() => disputa.encerrar()).toThrow(Error);
+    expect(disputa.estado).toBe('EM_ANDAMENTO');
+  });
+
+  it('T11: não encerra fora da sequência (AGENDADA ou já ENCERRADA)', () => {
+    const agendada = novaDisputa();
+    expect(() => agendada.encerrar()).toThrow(Error);
+    expect(agendada.estado).toBe('AGENDADA');
+
+    const encerrada = emAndamento();
+    encerrada.registrarRodada(1, 0);
+    encerrada.encerrar();
+    expect(() => encerrada.encerrar()).toThrow(Error);
+    expect(encerrada.estado).toBe('ENCERRADA');
+  });
+
+  it.each([
+    ['ARENA', () => new PoliticaArena()],
+    ['LABIRINTO', () => new PoliticaLabirinto()],
+  ] as Array<[string, () => PoliticaPontuacao]>)(
+    'T12: %s encerra com uma única rodada válida, sem exigência extra',
+    (_m, criar) => {
+      const disputa = emAndamento(criar());
+      disputa.registrarRodada(0, 0);
+
+      disputa.encerrar();
+
+      expect(disputa.estado).toBe('ENCERRADA');
+    },
+  );
+});
+
+describe('R12 — a disputa delega o cálculo à política (polimorfismo)', () => {
+  it('calcula pelos coeficientes da política recebida, sem decidir por modalidade', () => {
+    const arena = emAndamento(new PoliticaArena());
+    arena.registrarRodada(3, 1);
+    const labirinto = emAndamento(new PoliticaLabirinto());
+    labirinto.registrarRodada(2, 1);
+
+    expect(arena.calcularPontos()).toBe(28);
+    expect(labirinto.calcularPontos()).toBe(13);
+  });
+
+  it('uma modalidade nova funciona na disputa sem alterar a classe Disputa (OCP)', () => {
+    class PoliticaDobro extends PoliticaPontuacao {
+      constructor() {
+        super('DOBRO', 2, 1);
+      }
+    }
+    const disputa = emAndamento(new PoliticaDobro());
+    disputa.registrarRodada(4, 2);
+
+    expect(disputa.modalidade).toBe('DOBRO');
+    expect(disputa.calcularPontos()).toBe(6);
+  });
+});
