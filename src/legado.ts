@@ -115,6 +115,55 @@ export class Rodada {
   ) {}
 }
 
+// Dados de uma rodada usados no cálculo
+export type DadosRodada = Readonly<{ numero: number; acertos: number; faltas: number }>;
+
+// R06/R09: inteiro dentro do intervalo [minimo, maximo]. Lança RangeError
+export function exigirInteiroEntre(valor: number, minimo: number, maximo: number, campo: string): number {
+  if (!Number.isInteger(valor) || valor < minimo || valor > maximo) {
+    throw new RangeError(`${campo} deve ser inteiro entre ${minimo} e ${maximo}`);
+  }
+  return valor;
+}
+
+//R09/R12: abstração da pontuação
+export abstract class PoliticaPontuacao {
+  readonly modalidade: string;
+  readonly #valorPorAcerto: number;
+  readonly #descontoPorFalta: number;
+
+  protected constructor(modalidade: string, valorPorAcerto: number, descontoPorFalta: number) {
+    this.modalidade = exigirTexto(modalidade, 'Modalidade');
+    this.#valorPorAcerto = exigirInteiroEntre(valorPorAcerto, 0, 1000, 'Valor por acerto');
+    this.#descontoPorFalta = exigirInteiroEntre(descontoPorFalta, 0, 1000, 'Desconto por falta');
+  }
+
+  // pontos = max(0, totalAcertos × valorPorAcerto − totalFaltas × descontoPorFalta)
+  calcular(rodadas: readonly DadosRodada[]): number {
+    let totalAcertos = 0;
+    let totalFaltas = 0;
+    for (const rodada of rodadas) {
+      totalAcertos += rodada.acertos;
+      totalFaltas += rodada.faltas;
+    }
+    return Math.max(0, totalAcertos * this.#valorPorAcerto - totalFaltas * this.#descontoPorFalta);
+  }
+}
+
+// R10: acerto vale 10, falta desconta 2.
+export class PoliticaArena extends PoliticaPontuacao {
+  constructor() {
+    super('ARENA', 10, 2);
+  }
+}
+
+// R11: acerto vale 7, falta desconta 1.
+export class PoliticaLabirinto extends PoliticaPontuacao {
+  constructor() {
+    super('LABIRINTO', 7, 1);
+  }
+}
+
 export class Disputa {
   public estado: EstadoDisputa = 'AGENDADA';
   public rodadas: Rodada[] = [];
@@ -225,20 +274,13 @@ export class CentralTorneio {
     new CoordenadorTransferencias().transferir(origem, destino, matricula);
   }
 
+    // Temporário: delega à política da modalidade
   calcularPontos(disputa: Disputa): number {
-    let pontosPorAcerto = 0;
-    let descontoPorFalta = 0;
-    if (disputa.modalidade === 'ARENA') {
-      pontosPorAcerto = 10;
-      descontoPorFalta = 2;
-    } else if (disputa.modalidade === 'LABIRINTO') {
-      pontosPorAcerto = 7;
-      descontoPorFalta = 1;
-    }
-
-    const acertos = disputa.rodadas.reduce((soma, r) => soma + r.acertos, 0);
-    const faltas = disputa.rodadas.reduce((soma, r) => soma + r.faltas, 0);
-    return Math.max(0, acertos * pontosPorAcerto - faltas * descontoPorFalta);
+    const politicas: Record<Modalidade, PoliticaPontuacao> = {
+      ARENA: new PoliticaArena(),
+      LABIRINTO: new PoliticaLabirinto(),
+    };
+    return politicas[disputa.modalidade].calcular(disputa.rodadas);
   }
 
   async publicarPlacar(disputa: Disputa): Promise<PlacarPublicado> {
