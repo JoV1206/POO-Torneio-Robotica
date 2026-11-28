@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   Arbitro,
   CentralTorneio,
+  CoordenadorTransferencias,
   Disputa,
   Equipe,
   Participante,
-  type Modalidade
+  type Modalidade,
 } from '../src/legado';
 
 // Função auxiliar para criar uma disputa encerrada
@@ -181,5 +182,115 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
     }).toThrow(TypeError);
     expect(ana.matricula).toBe('MAT-01');
     expect(ana.nome).toBe('Ana');
+  });
+});
+
+
+// Matrículas da equipe, obtidas só por operações públicas.
+function matriculas(equipe: Equipe): string[] {
+  return equipe.listarIntegrantes().map((p) => p.matricula);
+}
+
+describe('R02 — associação entre equipe e participantes (T02, T03)', () => {
+  it('T02: associa a mesma instância do participante existente', () => {
+    const equipe = new Equipe('EQ-01', 'Órbita');
+    const ana = new Participante('MAT-01', 'Ana');
+
+    equipe.adicionar(ana);
+
+    expect(equipe.contem('MAT-01')).toBe(true);
+    expect(equipe.localizar('MAT-01')).toBe(ana);
+    expect(equipe.localizar('MAT-99')).toBeUndefined();
+    expect(equipe.quantidadeIntegrantes).toBe(1);
+  });
+
+  it('T03: rejeita matrícula duplicada sem duplicar o vínculo', () => {
+    const equipe = new Equipe('EQ-01', 'Órbita');
+    const ana = new Participante('MAT-01', 'Ana');
+    equipe.adicionar(ana);
+
+    expect(() => equipe.adicionar(new Participante('MAT-01', 'Outra Ana'))).toThrow(Error);
+    expect(() => equipe.adicionar(ana)).toThrow(Error);
+
+    expect(matriculas(equipe)).toEqual(['MAT-01']);
+    expect(equipe.localizar('MAT-01')).toBe(ana);
+  });
+
+  it('retirar desfaz o vínculo sem destruir o participante', () => {
+    const equipe = new Equipe('EQ-01', 'Órbita');
+    const ana = new Participante('MAT-01', 'Ana');
+    equipe.adicionar(ana);
+
+    const removida = equipe.retirar('MAT-01');
+
+    expect(removida).toBe(ana);
+    expect(removida.nome).toBe('Ana');
+    expect(equipe.quantidadeIntegrantes).toBe(0);
+  });
+
+  it('R18: alterar a lista devolvida não altera a equipe', () => {
+    const equipe = new Equipe('EQ-01', 'Órbita');
+    equipe.adicionar(new Participante('MAT-01', 'Ana'));
+
+    const lista = equipe.listarIntegrantes();
+    lista.push(new Participante('MAT-02', 'Intrusa'));
+    lista.length = 0;
+
+    expect(matriculas(equipe)).toEqual(['MAT-01']);
+  });
+
+  it('R18: a coleção interna não é acessível por fora', () => {
+    const equipe = new Equipe('EQ-01', 'Órbita');
+
+    expect(Object.keys(equipe)).not.toContain('integrantes');
+  });
+});
+
+describe('R03 — transferência atômica entre equipes (T04, T05)', () => {
+  function cenario() {
+    const origem = new Equipe('EQ-01', 'Órbita');
+    const destino = new Equipe('EQ-02', 'Fóton');
+    const ana = new Participante('MAT-01', 'Ana');
+    origem.adicionar(ana);
+    return { origem, destino, ana, coordenador: new CoordenadorTransferencias() };
+  }
+
+  it('T04: move a mesma instância e a deixa somente no destino', () => {
+    const { origem, destino, ana, coordenador } = cenario();
+
+    coordenador.transferir(origem, destino, 'MAT-01');
+
+    expect(matriculas(origem)).toEqual([]);
+    expect(destino.localizar('MAT-01')).toBe(ana);
+  });
+
+  it('T05: origem sem a matrícula preserva as duas equipes', () => {
+    const { origem, destino, ana, coordenador } = cenario();
+
+    expect(() => coordenador.transferir(origem, destino, 'MAT-99')).toThrow(Error);
+
+    expect(origem.localizar('MAT-01')).toBe(ana);
+    expect(matriculas(destino)).toEqual([]);
+  });
+
+  it('T05: destino com matrícula idêntica preserva as duas equipes', () => {
+    const { origem, destino, ana, coordenador } = cenario();
+    const homonimo = new Participante('MAT-01', 'Ana (cadastro duplicado)');
+    destino.adicionar(homonimo);
+
+    expect(() => coordenador.transferir(origem, destino, 'MAT-01')).toThrow(Error);
+
+    expect(origem.localizar('MAT-01')).toBe(ana);
+    expect(destino.localizar('MAT-01')).toBe(homonimo);
+    expect(matriculas(destino)).toEqual(['MAT-01']);
+  });
+
+  it('T05: origem e destino iguais são rejeitados sem alteração', () => {
+    const { origem, ana, coordenador } = cenario();
+
+    expect(() => coordenador.transferir(origem, origem, 'MAT-01')).toThrow(Error);
+
+    expect(origem.localizar('MAT-01')).toBe(ana);
+    expect(matriculas(origem)).toEqual(['MAT-01']);
   });
 });
