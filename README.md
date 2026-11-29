@@ -34,3 +34,11 @@ O legado não atende necessariamente aos requisitos finais: os problemas são pa
 O estudante deverá apresentar código, testes, UML final, `docs/decisoes.md`, README, histórico Git e `docs/uso-ia.md` preenchido. A defesa prática individual terá peso de 25 pontos na nota total. Consulte o PDF para conhecer o que é permitido ou proibido quanto ao uso de ferramentas de IA e como será realizada a defesa. O arquivo `docs/uso-ia.md` já contém um modelo de registro em tabela. É obrigatório preencher a declaração de uso ou não uso de IA e, havendo uso, registrar as interações relevantes conforme o Apêndice A do enunciado.
 
 **Não contém gabarito, solução de referência ou notas reservadas ao professor.**
+
+# versão final corrigida
+
+O código refatorado está no arquivo legado.ts e os testes no arquivo legado.test.ts;
+Tive que atualizar a versão do Vitest de 4.0.0 -> 4.0.18 poid deu erro no inicio na hora de executar;
+Adicinei o arquivo vitest.config.ts, porque deu conflito com a pasta AULA_1;
+
+ps: "O arquivo de teste ficou enorme... muuita coisa pra testar..."
