@@ -1,6 +1,5 @@
 /**
- * Torneio de robótica — versão legada.
- * Ponto de partida da avaliação prática individual.
+ * Torneio de robótica — versão Refatorada.
  */
 
 export type Modalidade = 'ARENA' | 'LABIRINTO';
@@ -358,23 +357,5 @@ export class NotificadorArbitrosEmMemoria implements NotificadorArbitros {
 
   listar(): MensagemArbitro[] {
     return this.#mensagens.map((m)=> ({ ...m }));
-  }
-}
-
-export class CentralTorneio {
-  readonly elegibilidade = new ElegibilidadePorSuspensao();
-  readonly repositorio = new RepositorioPlacaresEmMemoria();
-  readonly notificador = new NotificadorArbitrosEmMemoria();
-
-  transferirIntegrante(origem: Equipe, destino: Equipe, matricula: string): void {
-    new CoordenadorTransferencias().transferir(origem, destino, matricula);
-  }
-
-  calcularPontos(disputa: Disputa):number {
-    return disputa.calcularPontos();
-  }
-
-  publicarPlacar(disputa: Disputa): Promise<PlacarPublicado> {
-    return new PublicadorPlacares(this.elegibilidade, this.repositorio,this.notificador).publicar(disputa);
   }
 }

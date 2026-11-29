@@ -1,23 +1,34 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   Arbitro,
-  CentralTorneio,
   CoordenadorTransferencias,
   Disputa,
+  ElegibilidadePorSuspensao,
   Equipe,
+  NotificadorArbitrosEmMemoria,
   Participante,
   PoliticaArena,
   PoliticaLabirinto,
   PoliticaPontuacao,
   PublicadorPlacares,
+  RepositorioPlacaresEmMemoria,
   type DadosRodada,
-  type Modalidade,
   type NotificadorArbitros,
   type RepositorioPlacares,
   type VerificadorElegibilidade,
 } from '../src/legado';
 
-// Função auxiliar para criar uma disputa encerrada
+type Modalidade = 'ARENA' | 'LABIRINTO';
+
+/** Publicador com os serviços locais (sem mocks), como o legado fazia com a CentralTorneio. */
+function publicadorLocal() {
+  const elegibilidade = new ElegibilidadePorSuspensao();
+  const repositorio = new RepositorioPlacaresEmMemoria();
+  const notificador = new NotificadorArbitrosEmMemoria();
+  return { publicador: new PublicadorPlacares(elegibilidade, repositorio, notificador), repositorio, notificador };
+}
+
+/** Disputa encerrada montada só com operações públicas. */
 function disputaEncerrada(
   modalidade: Modalidade,
   rodadas: Array<[number, number]>,
@@ -25,7 +36,7 @@ function disputaEncerrada(
 ): Disputa {
   const equipe = new Equipe(equipeCodigo, 'Órbita');
   equipe.adicionar(new Participante('MAT-01', 'Ana'));
-    const politica = modalidade === 'ARENA' ? new PoliticaArena() : new PoliticaLabirinto();
+  const politica = modalidade === 'ARENA' ? new PoliticaArena() : new PoliticaLabirinto();
   const disputa = new Disputa('D-01', equipe, new Arbitro('A-01', 'Bia'), politica);
   disputa.iniciar();
   for (const [acertos, faltas] of rodadas) disputa.registrarRodada(acertos, faltas);
@@ -51,7 +62,7 @@ describe('Caracterização inicial — comportamentos válidos do legado', () =>
     const integrante = new Participante('MAT-01', 'Ana');
     origem.adicionar(integrante);
 
-    new CentralTorneio().transferirIntegrante(origem, destino, integrante.matricula);
+    new CoordenadorTransferencias().transferir(origem, destino, integrante.matricula);
 
     expect(origem.contem('MAT-01')).toBe(false);
     expect(destino.retirar('MAT-01')).toBe(integrante);
@@ -65,7 +76,7 @@ describe('Caracterização inicial — comportamentos válidos do legado', () =>
     disputa.registrarRodada(3, 1);
     disputa.encerrar();
 
-    expect(new CentralTorneio().calcularPontos(disputa)).toBe(28);
+    expect(disputa.calcularPontos()).toBe(28);
   });
 
   it('retorna o placar correto na publicação válida', async () => {
@@ -75,9 +86,9 @@ describe('Caracterização inicial — comportamentos válidos do legado', () =>
     disputa.iniciar();
     disputa.registrarRodada(2, 1);
     disputa.encerrar();
-    const central = new CentralTorneio();
+    const { publicador } = publicadorLocal();
 
-    const placar = await central.publicarPlacar(disputa);
+    const placar = await publicador.publicar(disputa);
 
     expect(placar.pontos).toBe(13);
     expect(placar).toEqual({
@@ -89,8 +100,6 @@ describe('Caracterização inicial — comportamentos válidos do legado', () =>
     });
   });
 });
-
-//1° modificação: Adição de testes para a função disputaEncerrada
 
 describe('Caracterização ampliada — comportamentos válidos a preservar', () => {
   it('retirar matrícula ausente lança erro sem alterar a equipe', () => {
@@ -121,7 +130,7 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
       [3, 0],
     ]);
 
-     expect(disputa.listarRodadas().map((r) => r.numero)).toEqual([1, 2, 3]);
+    expect(disputa.listarRodadas().map((r) => r.numero)).toEqual([1, 2, 3]);
   });
 
   it.each([
@@ -135,16 +144,16 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
   ] as Array<[Modalidade, Array<[number, number]>, number]>)(
     '%s com rodadas %j soma totais, aplica coeficientes e piso zero → %i',
     (modalidade, rodadas, esperado) => {
-      expect(new CentralTorneio().calcularPontos(disputaEncerrada(modalidade, rodadas))).toBe(esperado);
+      expect(disputaEncerrada(modalidade, rodadas).calcularPontos()).toBe(esperado);
     },
   );
 
   it('publicação registra o placar antes de notificar o árbitro, com a mensagem padrão', async () => {
-    const central = new CentralTorneio();
-    const salvar = vi.spyOn(central.repositorio, 'salvar');
-    const enviar = vi.spyOn(central.notificador, 'enviar');
+    const { publicador, repositorio, notificador } = publicadorLocal();
+    const salvar = vi.spyOn(repositorio, 'salvar');
+    const enviar = vi.spyOn(notificador, 'enviar');
 
-    const placar = await central.publicarPlacar(disputaEncerrada('LABIRINTO', [[2, 1]]));
+    const placar = await publicador.publicar(disputaEncerrada('LABIRINTO', [[2, 1]]));
 
     expect(salvar).toHaveBeenCalledExactlyOnceWith(placar);
     expect(enviar).toHaveBeenCalledExactlyOnceWith('A-01', 'Placar D-01: 13 ponto(s)');
@@ -152,19 +161,18 @@ describe('Caracterização ampliada — comportamentos válidos a preservar', ()
   });
 
   it('equipe inelegível não tem placar registrado nem árbitro notificado', async () => {
-    const central = new CentralTorneio();
-    const salvar = vi.spyOn(central.repositorio, 'salvar');
-    const enviar = vi.spyOn(central.notificador, 'enviar');
+    const { publicador, repositorio, notificador } = publicadorLocal();
+    const salvar = vi.spyOn(repositorio, 'salvar');
+    const enviar = vi.spyOn(notificador, 'enviar');
 
-    await expect(central.publicarPlacar(disputaEncerrada('ARENA', [[1, 0]], 'SUSPENSA'))).rejects.toThrow(
+    await expect(publicador.publicar(disputaEncerrada('ARENA', [[1, 0]], 'SUSPENSA'))).rejects.toThrow(
       'Equipe não elegível',
     );
 
     expect(salvar).not.toHaveBeenCalled();
     expect(enviar).not.toHaveBeenCalled();
-    });
   });
-
+});
 
   // 2° modificação: R01 - T01
   describe('R01 — Participante com identificação obrigatória e imutável (T01)', () => {
